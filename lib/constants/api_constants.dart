@@ -10,6 +10,8 @@ class ApiConstants {
   };
 }
 
+//https://api.themoviedb.org/3/genre/movie/list?language=en'
 class MovieConstant {
   static const String popularMovieEndpoint = "/movie/popular?language=en-US&page=";
+  static const String movieGenereEndpoint = "/genre/movie/list?language=en";
 }

@@ -1,0 +1,42 @@
+
+// class MoviesGenre {
+//   List<Genres>? genres;
+//
+//   MoviesGenre({this.genres});
+//
+//   MoviesGenre.fromJson(Map<String, dynamic> json) {
+//     if (json['genres'] != null) {
+//       genres = <Genres>[];
+//       json['genres'].forEach((v) {
+//         genres!.add(new Genres.fromJson(v));
+//       });
+//     }
+//   }
+//
+//   Map<String, dynamic> toJson() {
+//     final Map<String, dynamic> data = new Map<String, dynamic>();
+//     if (this.genres != null) {
+//       data['genres'] = this.genres!.map((v) => v.toJson()).toList();
+//     }
+//     return data;
+//   }
+// }
+
+class MoviesGenre {
+  int? id;
+  String? name;
+
+  MoviesGenre({this.id, this.name});
+
+  MoviesGenre.fromJson(Map<String, dynamic> json) {
+    id = json['id'];
+    name = json['name'];
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = new Map<String, dynamic>();
+    data['id'] = this.id;
+    data['name'] = this.name;
+    return data;
+  }
+}

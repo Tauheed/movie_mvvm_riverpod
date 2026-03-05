@@ -1,7 +1,10 @@
+import 'package:movie_mvvm_riverpod/features/movie/models/movies_genre.dart';
+
 class MoviesModel {
   bool? adult;
   String? backdropPath;
   List<int>? genreIds;
+  List<String>? genreNames;
   int? id;
   String? originalLanguage;
   String? originalTitle;
@@ -17,6 +20,7 @@ class MoviesModel {
   MoviesModel({this.adult,
     this.backdropPath,
     this.genreIds,
+    this.genreNames,
     this.id,
     this.originalLanguage,
     this.originalTitle,

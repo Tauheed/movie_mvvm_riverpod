@@ -60,7 +60,7 @@ class MoviesWidget extends StatelessWidget {
                           ],
                         ),
                         const SizedBox(height: 10),
-                        const GenresListWidget(),
+                        GenresListWidget(genreId: movieObj.genreIds),
                         Row(
                           mainAxisSize: MainAxisSize.max,
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,

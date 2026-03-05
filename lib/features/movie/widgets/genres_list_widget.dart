@@ -1,17 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:movie_mvvm_riverpod/utils/genre_util.dart';
 
 import '../../../constants/app_constants.dart';
 
 class GenresListWidget extends StatelessWidget {
-  const GenresListWidget({super.key});
+  final List<int>? genreId;
+  const GenresListWidget({this.genreId, super.key});
 
   @override
   Widget build(BuildContext context) {
+    final genreNameList = GenreUtil.genreUtilFunction(genreId ?? []);
     return Wrap(
       children: List.generate(
-        AppConstants.genres.length,
+        genreNameList.length,
         (index) => chipWidget(
-            genreName: AppConstants.genres[index], context: context),
+            genreName: genreNameList[index], context: context),
       ),
     );
   }

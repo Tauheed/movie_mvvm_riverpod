@@ -1,25 +1,31 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:movie_mvvm_riverpod/constants/app_theme.dart';
-import 'package:movie_mvvm_riverpod/features/movie/screens/movie_screen.dart';
+import 'package:movie_mvvm_riverpod/enums/theme_enum.dart';
+import 'package:movie_mvvm_riverpod/features/movie/provider/theme_provider.dart';
 
 import 'services/route/route_config.dart';
 
-void main() async{
+void main() async {
   await dotenv.load(fileName: "assets/.env");
-  runApp(const MyApp());
+  runApp(ProviderScope(child: const MyApp()));
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends ConsumerWidget {
   const MyApp({super.key});
 
   // This widget is the root of your application.
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final themePro = ref.watch(themeProvider);
+
     return MaterialApp.router(
       routerConfig: RouteConfig.router,
       title: 'Flutter Demo',
-      theme: AppTheme.lightTheme,
+      theme: themePro == ThemeEnum.light
+          ? AppTheme.lightTheme
+          : AppTheme.darkTheme,
       //home: const MovieScreen(),
     );
   }

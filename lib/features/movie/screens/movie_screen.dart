@@ -1,25 +1,29 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:movie_mvvm_riverpod/enums/theme_enum.dart';
 import 'package:movie_mvvm_riverpod/features/movie/models/movies_model.dart';
+import 'package:movie_mvvm_riverpod/features/movie/provider/movie_provider.dart';
+import 'package:movie_mvvm_riverpod/features/movie/provider/theme_provider.dart';
 import 'package:movie_mvvm_riverpod/features/movie/repository/movie_repository.dart';
 import '../../../constants/app_icons.dart';
 import '../../../services/route/route_constants.dart';
 import '../widgets/movies_widget.dart';
 
-class MovieScreen extends StatefulWidget {
-  const MovieScreen({super.key});
+class MovieScreen extends StatelessWidget {
+  MovieScreen({super.key});
 
-  @override
-  State<MovieScreen> createState() => _MovieScreenState();
-}
-
-class _MovieScreenState extends State<MovieScreen> {
+  //   @override
+  //   State<MovieScreen> createState() => _MovieScreenState();
+  // }
+  //
+  // class _MovieScreenState extends State<MovieScreen> {
 
   List<MoviesModel> movieList = [];
   final ScrollController _scrollController = ScrollController();
   int pageCount = 1;
 
-
+  /*
   @override
   void initState() {
     // TODO: implement initState
@@ -35,20 +39,21 @@ class _MovieScreenState extends State<MovieScreen> {
     setState(() {
     });
   }
-
+*/
   void _scrollListener() async {
-    if (_scrollController.position.pixels == _scrollController.position.maxScrollExtent) {
+    if (_scrollController.position.pixels ==
+        _scrollController.position.maxScrollExtent) {
       // User has reached the end of the list
       print("Reached the end of the scroll!");
       // Perform actions like loading more data here
-      List<MoviesModel> newList = await MovieRepository().getMovieResponse(pageIndex: pageCount) ?? [];
+      List<MoviesModel> newList =
+          await MovieRepository().getMovieResponse(pageIndex: pageCount) ?? [];
       if (newList.length > 0) {
         movieList.addAll(newList);
         pageCount++;
-        setState(() {
-        });
+        // setState(() {
+        // });
       }
-
     }
   }
 
@@ -64,39 +69,49 @@ class _MovieScreenState extends State<MovieScreen> {
                 context,
               ).pushNamed(RouteConstants.favoritePath, extra: false);
             },
-            icon: const Icon(
-              AppIcons.favoriteIcon,
-              color: Colors.red,
-            ),
+            icon: const Icon(AppIcons.favoriteIcon, color: Colors.red),
           ),
-          IconButton(
-            onPressed: () {
-              //MovieRepository().getMovieResponse();
-            },
-            icon: const Icon(
-              AppIcons.darkMode,
-            ),
-          )
+
+          Consumer(builder: (context, ref, child) {
+            final watch = ref.watch(themeProvider);
+            return IconButton(
+              onPressed: () async {
+                //MovieRepository().getMovieResponse();
+                await ref.read(themeProvider.notifier).toggleTheme();
+              },
+              icon: Icon(
+                (watch == ThemeEnum.light)
+                    ? AppIcons.lightMode
+                    : AppIcons.darkMode,
+              ),
+            );
+          })
         ],
       ),
-      body: ListView.builder(
-        controller: _scrollController,
-        itemCount: movieList.length + 1,
-        itemBuilder: (context, index) {
-          if (index < movieList.length) {
-            return MoviesWidget(
-              movieObj: movieList[index],
-              tappedMovie: () {
-                GoRouter.of(
-                  context,
-                ).pushNamed(RouteConstants.movieDetailPath, extra: movieList[index]);
-              },
-            );
-          } else {
-            return const CircularProgressIndicator.adaptive();
+      body: Consumer(
+        builder: (context, WidgetRef ref, child){
+          final watch = ref.watch(moviesProvider);
+
+        return ListView.builder(
+          controller: _scrollController,
+          itemCount: watch.movieList.length + 1,
+          itemBuilder: (context, index) {
+            if (index < watch.movieList.length) {
+              return MoviesWidget(
+                movieObj: watch.movieList[index],
+                tappedMovie: () {
+                  GoRouter.of(context).pushNamed(
+                    RouteConstants.movieDetailPath,
+                    extra: watch.movieList[index],
+                  );
+                },
+              );
+            } else {
+              return const CircularProgressIndicator.adaptive();
+            }
+          });
           }
-        },
-      ),
+        ),
     );
   }
 }
