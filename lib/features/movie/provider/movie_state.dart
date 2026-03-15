@@ -7,6 +7,7 @@ class MovieState {
   final List<MoviesGenre> movieGenreList;
   final bool isLoading;
   final String isFetchError;
+  final MoviesModel? selectedMovie;
 
   MovieState({
     this.currentPageIndex = 1,
@@ -14,6 +15,7 @@ class MovieState {
     this.movieGenreList = const [],
     this.isLoading = false,
     this.isFetchError = '',
+    this.selectedMovie
   });
 
   MovieState copyWith({
@@ -22,6 +24,7 @@ class MovieState {
     List<MoviesGenre>? movieGenreList,
     bool? isLoading,
     String? isFetchError,
+    MoviesModel? selectedMovie
   }) {
     return MovieState(
       currentPageIndex: currentPageIndex ?? this.currentPageIndex,
@@ -29,6 +32,7 @@ class MovieState {
       movieGenreList: movieGenreList ?? this.movieGenreList,
       isLoading: isLoading ?? this.isLoading,
       isFetchError: isFetchError ?? this.isFetchError,
+        selectedMovie: selectedMovie ?? this.selectedMovie
     );
   }
 }

@@ -16,6 +16,7 @@ class MoviesModel {
   bool? video;
   double? voteAverage;
   int? voteCount;
+  bool isFavorite;
 
   MoviesModel({this.adult,
     this.backdropPath,
@@ -31,7 +32,9 @@ class MoviesModel {
     this.title,
     this.video,
     this.voteAverage,
-    this.voteCount});
+    this.voteCount,
+    this.isFavorite = false
+  });
 
   factory MoviesModel.fromJson(Map<String, dynamic> json) {
     return MoviesModel (

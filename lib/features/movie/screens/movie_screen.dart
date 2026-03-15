@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:movie_mvvm_riverpod/enums/theme_enum.dart';
 import 'package:movie_mvvm_riverpod/features/movie/models/movies_model.dart';
+import 'package:movie_mvvm_riverpod/features/movie/provider/favorite_provider.dart';
 import 'package:movie_mvvm_riverpod/features/movie/provider/movie_provider.dart';
 import 'package:movie_mvvm_riverpod/features/movie/provider/theme_provider.dart';
 import 'package:movie_mvvm_riverpod/features/movie/repository/movie_repository.dart';
@@ -20,7 +21,11 @@ class MovieScreen extends StatelessWidget {
   // class _MovieScreenState extends State<MovieScreen> {
 
   List<MoviesModel> movieList = [];
-  final ScrollController _scrollController = ScrollController();
+  //final ScrollController _scrollController = ScrollController();
+  final ScrollController _scrollController = ScrollController(
+    keepScrollOffset: true,
+  );
+
   int pageCount = 1;
 
   /*
@@ -72,46 +77,98 @@ class MovieScreen extends StatelessWidget {
             icon: const Icon(AppIcons.favoriteIcon, color: Colors.red),
           ),
 
-          Consumer(builder: (context, ref, child) {
-            final watch = ref.watch(themeProvider);
-            return IconButton(
-              onPressed: () async {
-                //MovieRepository().getMovieResponse();
-                await ref.read(themeProvider.notifier).toggleTheme();
-              },
-              icon: Icon(
-                (watch == ThemeEnum.light)
-                    ? AppIcons.lightMode
-                    : AppIcons.darkMode,
-              ),
-            );
-          })
+          Consumer(
+            builder: (context, ref, child) {
+              final watch = ref.watch(themeProvider);
+              return IconButton(
+                onPressed: () async {
+                  //MovieRepository().getMovieResponse();
+                  await ref.read(themeProvider.notifier).toggleTheme();
+                },
+                icon: Icon(
+                  (watch == ThemeEnum.light)
+                      ? AppIcons.lightMode
+                      : AppIcons.darkMode,
+                ),
+              );
+            },
+          ),
         ],
       ),
       body: Consumer(
-        builder: (context, WidgetRef ref, child){
+        builder: (context, WidgetRef ref, child) {
           final watch = ref.watch(moviesProvider);
+          final watch2 = ref.watch(favoriteProvider);
+          if (watch.isLoading) {
+            return const CircularProgressIndicator.adaptive();
+          } else {
+            // return ListView.builder(
+            //     controller: _scrollController,
+            //     itemCount: watch.movieList.length + 1,
+            //     itemBuilder: (context, index) {
+            //       if (index < watch.movieList.length) {
+            //         return MoviesWidget(
+            //           movieObj: watch.movieList[index],
+            //           tappedMovie: () {
+            //             GoRouter.of(context).pushNamed(
+            //               RouteConstants.movieDetailPath,
+            //               extra: watch.movieList[index],
+            //             );
+            //           },
+            //         );
+            //       } else {
+            //         return const CircularProgressIndicator.adaptive();
+            //       }
+            //     });
+            return NotificationListener<ScrollEndNotification>(
+              onNotification: (ScrollEndNotification scrollEnd) {
+                if (scrollEnd.metrics.pixels ==
+                        scrollEnd.metrics.maxScrollExtent &&
+                    !watch.isLoading) {
+                  print('Reached the bottom (end)');
+                  // Perform actions, e.g., load more data
+                  ref.read(moviesProvider.notifier).fetchMovies();
+                  return true;
+                }
+                return false;
+              },
+              child: ListView.builder(
+                key: const PageStorageKey<String>(
+                  'uniqueListKey',
+                ), // Add a unique key
+                //controller: _scrollController,
+                itemCount: watch.movieList.length + 1,
+                itemBuilder: (context, index) {
+                  if (index < watch.movieList.length) {
+                    return MoviesWidget(
+                      movieObj: watch.movieList[index],
+                      tappedMovie: () {
+                        // GoRouter.of(context).pushNamed(
+                        //   RouteConstants.movieDetailPath,
+                        //   extra: watch.movieList[index],
+                        // );
+                        ref.read(moviesProvider.notifier).selectedMovie(watch.movieList[index]);
 
-        return ListView.builder(
-          controller: _scrollController,
-          itemCount: watch.movieList.length + 1,
-          itemBuilder: (context, index) {
-            if (index < watch.movieList.length) {
-              return MoviesWidget(
-                movieObj: watch.movieList[index],
-                tappedMovie: () {
-                  GoRouter.of(context).pushNamed(
-                    RouteConstants.movieDetailPath,
-                    extra: watch.movieList[index],
-                  );
+                        GoRouter.of(context).pushNamed(
+                          RouteConstants.movieDetailPath
+                        );
+                      },
+                      favBtnTapped: () {
+                        ref.read(moviesProvider.notifier)
+                            .favoriteSelectUnselect(watch.movieList[index]);
+                        ref.read(favoriteProvider.notifier)
+                            .selectUnselctFavorite(watch.movieList[index], watch.movieList[index].isFavorite);
+                      },
+                    );
+                  } else {
+                    return const CircularProgressIndicator.adaptive();
+                  }
                 },
-              );
-            } else {
-              return const CircularProgressIndicator.adaptive();
-            }
-          });
+              ),
+            );
           }
-        ),
+        },
+      ),
     );
   }
 }

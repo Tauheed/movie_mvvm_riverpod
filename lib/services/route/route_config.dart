@@ -38,13 +38,14 @@ class RouteConfig {
         pageBuilder: (context, state) {
           return NoTransitionPage(
             key: state.pageKey,
-            child: MovieDetailsScreen(movieObj: state.extra as MoviesModel),
+            //child: MovieDetailsScreen(movieObj: state.extra as MoviesModel),
+            child: MovieDetailsScreen(),
           );
         },
       ),
 
       GoRoute(
-        name: "Name",
+        name: RouteConstants.favoritePath,
         path: RouteConstants.favoritePath,
         //builder: (context, state) => const LoginScreen(),
         pageBuilder: (context, state) {

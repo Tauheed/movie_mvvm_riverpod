@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
 import 'package:movie_mvvm_riverpod/features/movie/models/movies_genre.dart';
 import 'package:movie_mvvm_riverpod/features/movie/models/movies_model.dart';
@@ -13,8 +14,11 @@ class MovieProvider extends StateNotifier<MovieState> {
   MovieProvider() : super(MovieState());
 
   Future<void> fetchMovies() async {
-    state = state.copyWith(isLoading: true);
+    if (state.isLoading) {
+      return;
+    }
 
+    state = state.copyWith(isLoading: true);
     try {
       if (state.movieGenreList.isEmpty) {
         List<MoviesGenre> genreList = await MovieRepository().getMovieGenreResponse();
@@ -23,24 +27,47 @@ class MovieProvider extends StateNotifier<MovieState> {
         );
       }
 
-      List<MoviesModel>? movieListArry =
+      List<MoviesModel> movieListArry =
           await MovieRepository().getMovieResponse(
             pageIndex: state.currentPageIndex,
           ) ?? [];
 
-      state = state.copyWith(
+      state = (state.copyWith(
         movieList: [...state.movieList, ...movieListArry],
         currentPageIndex: state.currentPageIndex + 1,
         isLoading: false,
-      );
+      ));
     } catch (e) {
       state = state.copyWith(isFetchError: e.toString(), isLoading: false);
       rethrow;
     }
   }
 
-  void getMovieList() async {
-    //movieList = await MovieRepository().getMovieResponse();
-    // notifyListeners();
+  void selectedMovie(MoviesModel movObj) {
+    state = state.copyWith(
+      selectedMovie: movObj
+    );
+  }
+
+  void favoriteSelectUnselect(MoviesModel movObj) async {
+    //MoviesModel obj = state.movieList[index];
+    movObj.isFavorite = !movObj.isFavorite;
+
+    List<MoviesModel> newList = state.movieList.map((object) {
+      if (object.id == movObj.id) {
+        return movObj; // Return the new, updated object
+      }
+      return object; // Otherwise, return the original object
+    }).toList(); // Convert the resulting Iterable back to a List
+
+    state = state.copyWith(
+      movieList: newList
+    );
+  }
+
+  void favoriteClearAll() async {
+    state.movieList.map((movie) {
+      movie.isFavorite = false;
+    }).toList();
   }
 }

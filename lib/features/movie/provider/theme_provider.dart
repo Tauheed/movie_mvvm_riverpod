@@ -22,7 +22,7 @@ class ThemeProvider extends StateNotifier<ThemeEnum>{
     final sharedObj = await SharedPreferences.getInstance();
     if (state == ThemeEnum.light) {
       state = ThemeEnum.dark;
-      sharedObj.setBool(themeKey, false);
+      await sharedObj.setBool(themeKey, false);
     } else {
       state = ThemeEnum.light;
       await sharedObj.setBool(themeKey, true);

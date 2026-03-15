@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:movie_mvvm_riverpod/features/movie/models/movies_model.dart';
-import '../../../constants/app_constants.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../custom_widgets/cached_image_widget.dart';
+import '../provider/favorite_provider.dart' show favoriteProvider;
+import '../provider/movie_provider.dart';
 import '../widgets/favorite_btn_widget.dart';
 import '../widgets/genres_list_widget.dart';
 
-class MovieDetailsScreen extends StatelessWidget {
-  const MovieDetailsScreen({required this.movieObj, super.key});
-
-  final MoviesModel movieObj;
+class MovieDetailsScreen extends ConsumerWidget {
+  const MovieDetailsScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final watch = ref.watch(moviesProvider);
     final size = MediaQuery.sizeOf(context);
     return Scaffold(
       body: SafeArea(
@@ -21,7 +21,7 @@ class MovieDetailsScreen extends StatelessWidget {
               height: size.height * 0.45,
               width: double.infinity,
               child: CachedImageWidget(
-                imgUrl: 'https://image.tmdb.org/t/p/w500/${movieObj?.backdropPath}',
+                imgUrl: 'https://image.tmdb.org/t/p/w500/${watch.selectedMovie?.backdropPath}',
               ),
             ),
             SingleChildScrollView(
@@ -45,7 +45,7 @@ class MovieDetailsScreen extends StatelessWidget {
                               children: [
                                 const SizedBox(height: 25),
                                 Text(
-                                  movieObj?.title ?? "Unknown",
+                                  watch.selectedMovie?.title ?? "Unknown",
                                   maxLines: 2,
                                   style: TextStyle(
                                     // color: Theme.of(context).textSelectionColor,
@@ -65,10 +65,10 @@ class MovieDetailsScreen extends StatelessWidget {
                                       size: 20,
                                     ),
                                     SizedBox(width: 5),
-                                    Text("${movieObj?.voteAverage}/10"),
+                                    Text("${watch.selectedMovie?.voteAverage}/10"),
                                     Spacer(),
                                     Text(
-                                      movieObj?.releaseDate ?? "Unkwon",
+                                      watch.selectedMovie?.releaseDate ?? "Unkwon",
                                       style: TextStyle(color: Colors.grey),
                                     ),
                                   ],
@@ -77,7 +77,7 @@ class MovieDetailsScreen extends StatelessWidget {
                                 const GenresListWidget(),
                                 const SizedBox(height: 15),
                                 Text(
-                                  movieObj?.overview ?? "Unknown",
+                                  watch.selectedMovie?.overview ?? "Unknown",
                                   textAlign: TextAlign.justify,
                                   style: const TextStyle(
                                     fontSize: 18.0,
@@ -95,9 +95,22 @@ class MovieDetailsScreen extends StatelessWidget {
                             color: Theme.of(context).cardColor,
                             shape: BoxShape.circle,
                           ),
-                          child: const Padding(
+                          child:Padding(
                             padding: EdgeInsets.all(6.0),
-                            child: FavoriteBtnWidget(),
+                            child: FavoriteBtnWidget(
+                                isFavSelected: watch.selectedMovie?.isFavorite ?? false,
+                                favTapped: () {
+                                  if (watch.selectedMovie != null) {
+                                    ref.read(moviesProvider.notifier)
+                                        .favoriteSelectUnselect(
+                                        watch.selectedMovie!);
+                                    ref.read(favoriteProvider.notifier)
+                                        .selectUnselctFavorite(
+                                        watch.selectedMovie!,
+                                        watch.selectedMovie!.isFavorite);
+                                  }
+                                },
+                            ),
                           ),
                         ),
                       ),

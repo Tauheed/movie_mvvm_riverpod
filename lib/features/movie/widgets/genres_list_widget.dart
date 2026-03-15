@@ -26,7 +26,7 @@ class GenresListWidget extends StatelessWidget {
       child: Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(30),
-          color: Theme.of(context).colorScheme.surface.withOpacity(0.2),
+          color: Colors.red.withOpacity(0.2),
           border: Border.all(
             color: Theme.of(context).colorScheme.surface,
           ),

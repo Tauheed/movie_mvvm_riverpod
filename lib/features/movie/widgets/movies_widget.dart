@@ -9,9 +9,11 @@ import 'genres_list_widget.dart';
 class MoviesWidget extends StatelessWidget {
   final MoviesModel movieObj;
   final Function() tappedMovie;
+  final Function() favBtnTapped;
   const MoviesWidget({
     required this.movieObj,
     required this.tappedMovie,
+    required this.favBtnTapped,
     super.key,
   });
 
@@ -56,7 +58,7 @@ class MoviesWidget extends StatelessWidget {
                           children: [
                             Icon(Icons.star, color: Colors.amber, size: 20),
                             SizedBox(width: 5),
-                            Text("${movieObj.voteAverage ?? "Unknown"}/10"),
+                            Text("${movieObj.voteAverage?.toStringAsFixed(1) ?? "Unknown"}/10"),
                           ],
                         ),
                         const SizedBox(height: 10),
@@ -76,7 +78,10 @@ class MoviesWidget extends StatelessWidget {
                               style: TextStyle(color: Colors.grey),
                             ),
                             const Spacer(),
-                            const FavoriteBtnWidget(),
+                            FavoriteBtnWidget(
+                              isFavSelected: movieObj.isFavorite,
+                              favTapped: favBtnTapped,
+                            ),
                           ],
                         ),
                       ],
