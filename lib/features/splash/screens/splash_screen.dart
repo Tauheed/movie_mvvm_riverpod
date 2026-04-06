@@ -10,7 +10,7 @@ import '../widgets/app_error_widget.dart';
 final intializeMovieProvider = FutureProvider((ref) async {
   await Future.microtask(() async {
     await ref.read(moviesProvider.notifier).fetchMovies();
-    //await ref.read(favoriteProvider.notifier).getStoredDBInFavList();
+    // await ref.read(favoriteProvider.notifier).getStoredDBInFavList();
   });
 });
 

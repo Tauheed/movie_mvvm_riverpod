@@ -104,10 +104,10 @@ class MovieDetailsScreen extends ConsumerWidget {
                                     ref.read(moviesProvider.notifier)
                                         .favoriteSelectUnselect(
                                         watch.selectedMovie!);
-                                    ref.read(favoriteProvider.notifier)
-                                        .selectUnselctFavorite(
-                                        watch.selectedMovie!,
-                                        watch.selectedMovie!.isFavorite);
+                                    // ref.read(favoriteProvider.notifier)
+                                    //     .selectUnselctFavorite(
+                                    //     watch.selectedMovie!,
+                                    //     watch.selectedMovie!.isFavorite);
                                   }
                                 },
                             ),

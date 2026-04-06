@@ -52,6 +52,7 @@ class MoviesModel {
       video: json['video'],
       voteAverage: json['vote_average'],
       voteCount: json['vote_count'],
+      isFavorite: (json['is_Fav']) ?? false,
     );
   }
 
@@ -71,6 +72,7 @@ class MoviesModel {
     data['video'] = video;
     data['vote_average'] = voteAverage;
     data['vote_count'] = voteCount;
+    data['is_Fav'] = isFavorite;
     return data;
   }
 }

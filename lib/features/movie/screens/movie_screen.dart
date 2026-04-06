@@ -20,7 +20,7 @@ class MovieScreen extends StatelessWidget {
   //
   // class _MovieScreenState extends State<MovieScreen> {
 
-  List<MoviesModel> movieList = [];
+  // List<MoviesModel> movieList = [];
   //final ScrollController _scrollController = ScrollController();
   final ScrollController _scrollController = ScrollController(
     keepScrollOffset: true,
@@ -45,22 +45,22 @@ class MovieScreen extends StatelessWidget {
     });
   }
 */
-  void _scrollListener() async {
-    if (_scrollController.position.pixels ==
-        _scrollController.position.maxScrollExtent) {
-      // User has reached the end of the list
-      print("Reached the end of the scroll!");
-      // Perform actions like loading more data here
-      List<MoviesModel> newList =
-          await MovieRepository().getMovieResponse(pageIndex: pageCount) ?? [];
-      if (newList.length > 0) {
-        movieList.addAll(newList);
-        pageCount++;
-        // setState(() {
-        // });
-      }
-    }
-  }
+  // void _scrollListener() async {
+  //   if (_scrollController.position.pixels ==
+  //       _scrollController.position.maxScrollExtent) {
+  //     // User has reached the end of the list
+  //     print("Reached the end of the scroll!");
+  //     // Perform actions like loading more data here
+  //     List<MoviesModel> newList =
+  //         await MovieRepository().getMovieResponse(pageIndex: pageCount) ?? [];
+  //     if (newList.length > 0) {
+  //       movieList.addAll(newList);
+  //       pageCount++;
+  //       // setState(() {
+  //       // });
+  //     }
+  //   }
+  // }
 
   @override
   Widget build(BuildContext context) {
@@ -140,24 +140,31 @@ class MovieScreen extends StatelessWidget {
                 itemCount: watch.movieList.length + 1,
                 itemBuilder: (context, index) {
                   if (index < watch.movieList.length) {
-                    return MoviesWidget(
-                      movieObj: watch.movieList[index],
-                      tappedMovie: () {
-                        // GoRouter.of(context).pushNamed(
-                        //   RouteConstants.movieDetailPath,
-                        //   extra: watch.movieList[index],
-                        // );
-                        ref.read(moviesProvider.notifier).selectedMovie(watch.movieList[index]);
 
+                    MoviesModel movObj = watch.movieList[index];
+                    // MoviesModel foundMov;
+                    // try {
+                    //   foundMov = watch2.favoriteList.firstWhere((mov) => mov.id == movObj.id);
+                    //   foundMov.isFavorite = true;
+                    // } catch (e){
+                    //   foundMov = movObj;
+                    // }
+
+
+                    return MoviesWidget(
+                      movieObj: movObj,//watch.movieList[index],
+                      tappedMovie: () {
+                        ref.read(moviesProvider.notifier).selectedMovie(movObj);
                         GoRouter.of(context).pushNamed(
                           RouteConstants.movieDetailPath
                         );
                       },
                       favBtnTapped: () {
                         ref.read(moviesProvider.notifier)
-                            .favoriteSelectUnselect(watch.movieList[index]);
-                        ref.read(favoriteProvider.notifier)
-                            .selectUnselctFavorite(watch.movieList[index], watch.movieList[index].isFavorite);
+                            .favoriteSelectUnselect(movObj);
+                        ref.read(moviesProvider.notifier).getFavoriteList();
+                        // ref.read(favoriteProvider.notifier)
+                        //     .selectUnselctFavorite(movObj, movObj.isFavorite);
                       },
                     );
                   } else {

@@ -51,23 +51,59 @@ class MovieProvider extends StateNotifier<MovieState> {
 
   void favoriteSelectUnselect(MoviesModel movObj) async {
     //MoviesModel obj = state.movieList[index];
-    movObj.isFavorite = !movObj.isFavorite;
+    //movObj.isFavorite = !movObj.isFavorite;
 
-    List<MoviesModel> newList = state.movieList.map((object) {
-      if (object.id == movObj.id) {
-        return movObj; // Return the new, updated object
-      }
-      return object; // Otherwise, return the original object
-    }).toList(); // Convert the resulting Iterable back to a List
+    MoviesModel foundMovie = state.movieList.firstWhere((product) => product.id == movObj.id);
+    foundMovie.isFavorite = !foundMovie.isFavorite;
+    //print(state.movieList);
 
-    state = state.copyWith(
-      movieList: newList
+    // List<MoviesModel> newList = state.movieList.map((object) {
+    //   if (object.id == movObj.id) {
+    //     return movObj; // Return the new, updated object
+    //   }
+    //   return object; // Otherwise, return the original object
+    // }).toList(); // Convert the resulting Iterable back to a List
+
+    // state = state.copyWith (
+    //   movieList: newList
+    // );
+
+    state = state.copyWith (
+      movieList: state.movieList
     );
   }
 
-  void favoriteClearAll() async {
+  /*void favoriteClearAll() async {
     state.movieList.map((movie) {
       movie.isFavorite = false;
     }).toList();
+  }*/
+
+  void clearAllFavorite() {
+    //items.forEach((item) => item.isSelected = false);
+    List<MoviesModel> movObj = state.movieList
+        .where((item) => item.isFavorite == true)
+        .toList();
+
+    movObj.forEach((item) => item.isFavorite = false);
+
+    state = state.copyWith (
+        movieList: state.movieList
+    );
+  }
+
+
+  //List<MoviesModel> getFavoriteList() {
+  void getFavoriteList() {
+    // List<MoviesModel> favList = state.movieList
+    //     .where((item) => item.isFavorite == true)
+    //     .toList();
+    state = state.copyWith(
+      favMovieList: state.movieList
+          .where((item) => item.isFavorite == true)
+          .toList()
+    );
+
+    //return favList;
   }
 }
