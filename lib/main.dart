@@ -3,6 +3,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:movie_mvvm_riverpod/constants/app_theme.dart';
 import 'package:movie_mvvm_riverpod/enums/theme_enum.dart';
+import 'package:movie_mvvm_riverpod/features/movie/provider/movie_provider.dart';
 import 'package:movie_mvvm_riverpod/features/movie/provider/theme_provider.dart';
 
 import 'services/route/route_config.dart';
@@ -19,8 +20,10 @@ class MyApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final themePro = ref.watch(themeProvider);
+    ref.read(moviesProvider.notifier).getStoredDBInFavList();
 
     return MaterialApp.router(
+      // showPerformanceOverlay: true,
       routerConfig: RouteConfig.router,
       title: 'Flutter Demo',
       theme: themePro == ThemeEnum.light

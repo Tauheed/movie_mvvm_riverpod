@@ -11,8 +11,23 @@ import '../../../constants/app_icons.dart';
 import '../../../services/route/route_constants.dart';
 import '../widgets/movies_widget.dart';
 
-class MovieScreen extends StatelessWidget {
-  MovieScreen({super.key});
+
+class MovieScreen extends ConsumerStatefulWidget {
+  const MovieScreen({super.key});
+
+  @override
+  ConsumerState<MovieScreen> createState() => _MovieScreenState();
+}
+
+class _MovieScreenState extends ConsumerState<MovieScreen> {
+//   @override
+//   Widget build(BuildContext context) {
+//     return const Placeholder();
+//   }
+// }
+//
+// class MovieScreen extends StatelessWidget {
+//   MovieScreen({super.key});
 
   //   @override
   //   State<MovieScreen> createState() => _MovieScreenState();
@@ -64,6 +79,9 @@ class MovieScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final watch = ref.watch(themeProvider);
+    final watch2 = ref.watch(moviesProvider);
+
     return Scaffold(
       appBar: AppBar(
         title: const Text("Popular Movies"),
@@ -77,10 +95,7 @@ class MovieScreen extends StatelessWidget {
             icon: const Icon(AppIcons.favoriteIcon, color: Colors.red),
           ),
 
-          Consumer(
-            builder: (context, ref, child) {
-              final watch = ref.watch(themeProvider);
-              return IconButton(
+          IconButton(
                 onPressed: () async {
                   //MovieRepository().getMovieResponse();
                   await ref.read(themeProvider.notifier).toggleTheme();
@@ -90,92 +105,111 @@ class MovieScreen extends StatelessWidget {
                       ? AppIcons.lightMode
                       : AppIcons.darkMode,
                 ),
-              );
-            },
-          ),
+              )
         ],
       ),
-      body: Consumer(
-        builder: (context, WidgetRef ref, child) {
-          final watch = ref.watch(moviesProvider);
-          final watch2 = ref.watch(favoriteProvider);
-          if (watch.isLoading) {
-            return const CircularProgressIndicator.adaptive();
-          } else {
-            // return ListView.builder(
-            //     controller: _scrollController,
-            //     itemCount: watch.movieList.length + 1,
-            //     itemBuilder: (context, index) {
-            //       if (index < watch.movieList.length) {
-            //         return MoviesWidget(
-            //           movieObj: watch.movieList[index],
-            //           tappedMovie: () {
-            //             GoRouter.of(context).pushNamed(
-            //               RouteConstants.movieDetailPath,
-            //               extra: watch.movieList[index],
-            //             );
-            //           },
-            //         );
-            //       } else {
-            //         return const CircularProgressIndicator.adaptive();
-            //       }
-            //     });
-            return NotificationListener<ScrollEndNotification>(
-              onNotification: (ScrollEndNotification scrollEnd) {
-                if (scrollEnd.metrics.pixels ==
-                        scrollEnd.metrics.maxScrollExtent &&
-                    !watch.isLoading) {
-                  print('Reached the bottom (end)');
-                  // Perform actions, e.g., load more data
-                  ref.read(moviesProvider.notifier).fetchMovies();
-                  return true;
+      // body: Consumer(
+      //   builder: (context, WidgetRef ref, child) {
+      //     final watch = ref.watch(moviesProvider);
+      //     // final watch2 = ref.watch(favoriteProvider);
+      //     if (watch.isLoading) {
+      //       return const CircularProgressIndicator.adaptive();
+      //     } else {
+      //       return NotificationListener<ScrollEndNotification>(
+      //         onNotification: (ScrollEndNotification scrollEnd) {
+      //           if (scrollEnd.metrics.pixels ==
+      //                   scrollEnd.metrics.maxScrollExtent &&
+      //               !watch.isLoading) {
+      //             print('Reached the bottom (end)');
+      //             // Perform actions, e.g., load more data
+      //             ref.read(moviesProvider.notifier).fetchMovies();
+      //             return true;
+      //           }
+      //           return false;
+      //         },
+      //         child: ListView.builder(
+      //           key: const PageStorageKey<String>(
+      //             'uniqueListKey',
+      //           ), // Add a unique key
+      //           //controller: _scrollController,
+      //           itemCount: watch.movieList.length + 1,
+      //           itemBuilder: (context, index) {
+      //             if (index < watch.movieList.length) {
+      //
+      //               MoviesModel movObj = watch.movieList[index];
+      //               if (ref.read(moviesProvider.notifier).checkIfFavExist(movObj)) {
+      //                 movObj.isFavorite = true;
+      //               }
+      //
+      //               return MoviesWidget(
+      //                 movieObj: movObj,//watch.movieList[index],
+      //                 tappedMovie: () {
+      //                   ref.read(moviesProvider.notifier).selectedMovie(movObj);
+      //                   GoRouter.of(context).pushNamed(
+      //                     RouteConstants.movieDetailPath
+      //                   );
+      //                 },
+      //                 favBtnTapped: () {
+      //                   ref.read(moviesProvider.notifier)
+      //                       .favoriteSelectUnselect(movObj);
+      //                   ref.read(moviesProvider.notifier).getFavoriteList();
+      //                 },
+      //               );
+      //             } else {
+      //               return const CircularProgressIndicator.adaptive();
+      //             }
+      //           },
+      //         ),
+      //       );
+      //     }
+      //   },
+      // ),
+
+      body: NotificationListener<ScrollEndNotification>(
+          onNotification: (ScrollEndNotification scrollEnd) {
+            if (scrollEnd.metrics.pixels ==
+                scrollEnd.metrics.maxScrollExtent &&
+                !watch2.isLoading) {
+              print('Reached the bottom (end)');
+              // Perform actions, e.g., load more data
+              ref.read(moviesProvider.notifier).fetchMovies();
+              return true;
+            }
+            return false;
+          },
+          child: ListView.builder(
+            key: const PageStorageKey<String>(
+              'uniqueListKey',
+            ), // Add a unique key
+            //controller: _scrollController,
+            itemCount: watch2.movieList.length + 1,
+            itemBuilder: (context, index) {
+              if (index < watch2.movieList.length) {
+
+                MoviesModel movObj = watch2.movieList[index];
+                if (ref.read(moviesProvider.notifier).checkIfFavExist(movObj)) {
+                  movObj.isFavorite = true;
                 }
-                return false;
-              },
-              child: ListView.builder(
-                key: const PageStorageKey<String>(
-                  'uniqueListKey',
-                ), // Add a unique key
-                //controller: _scrollController,
-                itemCount: watch.movieList.length + 1,
-                itemBuilder: (context, index) {
-                  if (index < watch.movieList.length) {
 
-                    MoviesModel movObj = watch.movieList[index];
-                    // MoviesModel foundMov;
-                    // try {
-                    //   foundMov = watch2.favoriteList.firstWhere((mov) => mov.id == movObj.id);
-                    //   foundMov.isFavorite = true;
-                    // } catch (e){
-                    //   foundMov = movObj;
-                    // }
-
-
-                    return MoviesWidget(
-                      movieObj: movObj,//watch.movieList[index],
-                      tappedMovie: () {
-                        ref.read(moviesProvider.notifier).selectedMovie(movObj);
-                        GoRouter.of(context).pushNamed(
-                          RouteConstants.movieDetailPath
-                        );
-                      },
-                      favBtnTapped: () {
-                        ref.read(moviesProvider.notifier)
-                            .favoriteSelectUnselect(movObj);
-                        ref.read(moviesProvider.notifier).getFavoriteList();
-                        // ref.read(favoriteProvider.notifier)
-                        //     .selectUnselctFavorite(movObj, movObj.isFavorite);
-                      },
+                return MoviesWidget(
+                  movieObj: movObj,//watch.movieList[index],
+                  tappedMovie: () {
+                    ref.read(moviesProvider.notifier).selectedMovie(movObj);
+                    GoRouter.of(context).pushNamed(
+                        RouteConstants.movieDetailPath
                     );
-                  } else {
-                    return const CircularProgressIndicator.adaptive();
-                  }
-                },
-              ),
-            );
-          }
-        },
-      ),
-    );
-  }
+                  },
+                  favBtnTapped: () {
+                    ref.read(moviesProvider.notifier)
+                        .favoriteSelectUnselect(movObj);
+                    ref.read(moviesProvider.notifier).getFavoriteList();
+                  },
+                );
+              } else {
+                return const CircularProgressIndicator.adaptive();
+              }
+            },
+          ),
+        ));
+      }
 }
